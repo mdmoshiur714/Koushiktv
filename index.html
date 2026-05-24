@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Koushik TV — Smart Secured Player</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070a0f;
+    --bg2: #0d1117;
+    --bg3: #111822;
+    --accent: #00e5ff;
+    --accent2: #ff6b00;
+    --text: #e0eaf5;
+    --text-dim: #7a8fa6;
+    --border: #1e2d3d;
+    --glow: 0 0 12px #00e5ff55;
+    --red: #ff3b3b;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif; overflow-x: hidden; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(90deg, #0a1625 0%, #070a0f 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px #00000088;
+  }
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-shadow: var(--glow);
+    cursor: pointer;
+    user-select: none;
+  }
+  .logo span { color: var(--accent2); }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .badge {
+    background: #ff3b3b22;
+    border: 1px solid #ff3b3b55;
+    color: #ff3b3b;
+    font-size: 0.65rem;
+    font-family: 'Orbitron', monospace;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.5 } }
+
+  .tg-btn {
+    background: linear-gradient(135deg, #0088cc, #006aaa);
+    color: #fff;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.62rem;
+    padding: 5px 12px;
+    border-radius: 4px;
+    text-decoration: none;
+    letter-spacing: 1px;
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .tg-btn:hover { transform: scale(1.05); box-shadow: 0 0 10px #0088cc88; }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    background: #0a1220;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 18px;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .disclaimer::before { content: '©'; color: var(--accent); font-size: 0.9rem; flex-shrink: 0; }
+
+  /* MAIN LAYOUT */
+  .main { display: flex; height: calc(100vh - 88px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-header {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0a1422;
+  }
+  .sidebar-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  .channel-count {
+    background: var(--accent);
+    color: #000;
+    font-size: 0.65rem;
+    font-family: 'Orbitron', monospace;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+
+  /* SEARCH */
+  .search-box {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: #08111d;
+  }
+  .search-box input {
+    width: 100%;
+    background: #0d1825;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: 0.2s;
+  }
+  .search-box input:focus { border-color: var(--accent); box-shadow: var(--glow); }
+  .search-box input::placeholder { color: var(--text-dim); }
+
+  /* CHANNEL LIST */
+  .channel-list { flex: 1; overflow-y: auto; padding: 6px 0; }
+  .channel-list::-webkit-scrollbar { width: 4px; }
+  .channel-list::-webkit-scrollbar-track { background: var(--bg2); }
+  .channel-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .channel-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: 0.15s;
+    border-bottom: 1px solid #ffffff05;
+  }
+  .channel-item:hover { background: #0d1f30; border-left-color: var(--accent); }
+  .channel-item.active { background: #091828; border-left-color: var(--accent); }
+  .channel-item.active .ch-name { color: var(--accent); }
+
+  .ch-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    background: #1a2a3a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .ch-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .ch-info { flex: 1; min-width: 0; }
+  .ch-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+  }
+  .ch-cat {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: pulse 1.2s infinite;
+    flex-shrink: 0;
+  }
+
+  /* ADD CHANNEL BUTTON */
+  .add-ch-btn {
+    margin: 10px 12px;
+    background: linear-gradient(135deg, #00e5ff11, #0d1825);
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    padding: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    width: calc(100% - 24px);
+    letter-spacing: 1px;
+    transition: 0.2s;
+    text-align: center;
+  }
+  .add-ch-btn:hover { background: #00e5ff22; box-shadow: var(--glow); }
+
+  /* PLAYER AREA */
+  .player-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .video-wrapper {
+    flex: 1;
+    background: #000;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #player {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .player-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #091828cc 0%, #000000cc 100%);
+    pointer-events: none;
+  }
+  .overlay-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.6; }
+  .overlay-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-align: center;
+    opacity: 0.7;
+  }
+  .overlay-sub { font-size: 0.75rem; color: var(--text-dim); margin-top: 6px; }
+
+  /* NOW PLAYING BAR */
+  .now-playing {
+    background: #0a1422;
+    border-top: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+  }
+  .np-live {
+    background: var(--red);
+    color: #fff;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    animation: pulse 1.5s infinite;
+    flex-shrink: 0;
+  }
+  .np-info { flex: 1; }
+  .np-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .np-cat { font-size: 0.7rem; color: var(--text-dim); margin-top: 2px; }
+  .np-controls { display: flex; gap: 8px; }
+  .np-btn {
+    background: #1a2a3a;
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.15s;
+  }
+  .np-btn:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: #000000cc;
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg3);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 24px;
+    width: 90%;
+    max-width: 420px;
+    box-shadow: 0 0 40px #00e5ff22;
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-bottom: 18px;
+    letter-spacing: 2px;
+  }
+  .form-group { margin-bottom: 12px; }
+  .form-group label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+    font-family: 'Orbitron', monospace;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    background: #0d1825;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent); box-shadow: var(--glow); }
+  .form-group select option { background: #0d1825; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+  .btn-primary {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent), #0088aa);
+    color: #000;
+    border: none;
+    padding: 10px;
+    border-radius: 4px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    font-weight: 700;
+    transition: 0.2s;
+  }
+  .btn-primary:hover { transform: scale(1.02); box-shadow: var(--glow); }
+  .btn-cancel {
+    flex: 1;
+    background: #1a2a3a;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 10px;
+    border-radius: 4px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: 0.2s;
+  }
+  .btn-cancel:hover { background: #ff3b3b22; border-color: #ff3b3b; color: #ff3b3b; }
+  .del-btn {
+    background: none;
+    border: none;
+    color: #ff3b3b55;
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 2px 4px;
+    border-radius: 3px;
+    transition: 0.15s;
+    flex-shrink: 0;
+  }
+  .del-btn:hover { color: #ff3b3b; background: #ff3b3b11; }
+
+  /* GRID SCAN LINE OVERLAY */
+  .video-wrapper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,229,255,0.015) 2px, rgba(0,229,255,0.015) 4px);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* MOBILE RESPONSIVE */
+  @media (max-width: 640px) {
+    .sidebar { width: 200px; min-width: 200px; }
+    .disclaimer { display: none; }
+  }
+  @media (max-width: 480px) {
+    .main { flex-direction: column; height: auto; }
+    .sidebar { width: 100%; min-width: 0; height: 220px; border-right: none; border-bottom: 1px solid var(--border); }
+    .player-area { height: 60vw; }
+    .video-wrapper { height: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">KOUSHIK <span>TV</span></div>
+  <div class="header-right">
+    <div class="badge">🔴 LIVE</div>
+    <div class="badge" style="color:#00e5ff;border-color:#00e5ff44;background:#00e5ff11;">SECURED MODE</div>
+  </div>
+</header>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer">
+  Koushik TV does not host, stream, or store any video content or channels. All streaming links are aggregated from publicly accessible, third-party sources. We only provide an interface to embed external links for informational purposes. All content, trademarks, and copyrights belong to their respective owners.
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-title">CHANNELS</span>
+      <span class="channel-count" id="chCount">0</span>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 চ্যানেল খুঁজুন..." oninput="filterChannels()">
+    </div>
+    <div class="channel-list" id="channelList"></div>
+    <button class="add-ch-btn" onclick="openAddModal()">＋ নতুন চ্যানেল যোগ করুন</button>
+  </div>
+
+  <!-- PLAYER -->
+  <div class="player-area">
+    <div class="video-wrapper" id="videoWrapper">
+      <iframe id="player" allowfullscreen allow="autoplay; fullscreen" style="border:none;width:100%;height:100%;display:none;"></iframe>
+      <div class="player-overlay" id="playerOverlay">
+        <div class="overlay-icon">📡</div>
+        <div class="overlay-text">KOUSHIK TV</div>
+        <div class="overlay-sub">বাম দিক থেকে একটি চ্যানেল সিলেক্ট করুন</div>
+      </div>
+    </div>
+    <div class="now-playing" id="nowPlayingBar">
+      <span class="np-live" id="npLive" style="display:none">● LIVE</span>
+      <div class="np-info">
+        <div class="np-name" id="npName">কোনো চ্যানেল চালু নেই</div>
+        <div class="np-cat" id="npCat">একটি চ্যানেল সিলেক্ট করুন</div>
+      </div>
+      <div class="np-controls">
+        <button class="np-btn" title="Fullscreen" onclick="goFullscreen()">⛶</button>
+        <button class="np-btn" title="Stop" onclick="stopPlayer()">■</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CHANNEL MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h2>＋ নতুন চ্যানেল যোগ করুন</h2>
+    <div class="form-group">
+      <label>চ্যানেলের নাম *</label>
+      <input type="text" id="newChName" placeholder="যেমন: Star Jalsha, ATN Bangla">
+    </div>
+    <div class="form-group">
+      <label>স্ট্রিম URL * (M3U8 / Embed URL)</label>
+      <input type="text" id="newChUrl" placeholder="https://...">
+    </div>
+    <div class="form-group">
+      <label>ক্যাটাগরি</label>
+      <select id="newChCat">
+        <option value="বাংলা">বাংলা</option>
+        <option value="হিন্দি">হিন্দি</option>
+        <option value="নিউজ">নিউজ</option>
+        <option value="স্পোর্টস">স্পোর্টস</option>
+        <option value="মুভি">মুভি</option>
+        <option value="ইংরেজি">ইংরেজি</option>
+        <option value="অন্যান্য">অন্যান্য</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>লোগো ইমোজি (ঐচ্ছিক)</label>
+      <input type="text" id="newChEmoji" placeholder="📺" maxlength="2">
+    </div>
+    <div class="form-group">
+      <label>URL টাইপ</label>
+      <select id="newChType">
+        <option value="iframe">Embed/Iframe URL</option>
+        <option value="m3u8">M3U8 Stream (.m3u8)</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeAddModal()">বাতিল</button>
+      <button class="btn-primary" onclick="addChannel()">✓ যোগ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- HLS.JS for m3u8 support -->
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<script>
+// ========== DEFAULT CHANNELS (Sample) ==========
+let channels = JSON.parse(localStorage.getItem('koushiktv_channels') || 'null') || [
+  { id: 1, name: "Desh TV", cat: "বাংলা", emoji: "📺", url: "https://www.dailymotion.com/embed/video/x7xvbcv?autoplay=1", type: "iframe" },
+  { id: 2, name: "RTV", cat: "বাংলা", emoji: "📡", url: "https://www.dailymotion.com/embed/video/x7xvbcv?autoplay=1", type: "iframe" },
+  { id: 3, name: "NTV", cat: "নিউজ", emoji: "📰", url: "https://www.dailymotion.com/embed/video/x7xvbcv?autoplay=1", type: "iframe" },
+  { id: 4, name: "Channel 24", cat: "নিউজ", emoji: "🔴", url: "https://www.dailymotion.com/embed/video/x7xvbcv?autoplay=1", type: "iframe" },
+  { id: 5, name: "Star Sports 1", cat: "স্পোর্টস", emoji: "⚽", url: "https://www.dailymotion.com/embed/video/x7xvbcv?autoplay=1", type: "iframe" },
+];
+
+let activeId = null;
+let hlsInstance = null;
+
+function saveChannels() {
+  localStorage.setItem('koushiktv_channels', JSON.stringify(channels));
+}
+
+function renderChannels(list) {
+  const container = document.getElementById('channelList');
+  document.getElementById('chCount').textContent = channels.length;
+  if (!list || list.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:var(--text-dim);padding:20px;font-size:0.8rem;">কোনো চ্যানেল নেই</div>';
+    return;
+  }
+  container.innerHTML = list.map(ch => `
+    <div class="channel-item ${ch.id === activeId ? 'active' : ''}" onclick="playChannel(${ch.id})">
+      <div class="ch-logo">${ch.emoji || '📺'}</div>
+      <div class="ch-info">
+        <div class="ch-name">${ch.name}</div>
+        <div class="ch-cat">${ch.cat}</div>
+      </div>
+      <div class="live-dot"></div>
+      <button class="del-btn" onclick="event.stopPropagation();deleteChannel(${ch.id})" title="মুছুন">✕</button>
+    </div>
+  `).join('');
+}
+
+function filterChannels() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = channels.filter(ch => ch.name.toLowerCase().includes(q) || ch.cat.toLowerCase().includes(q));
+  renderChannels(filtered);
+}
+
+function playChannel(id) {
+  const ch = channels.find(c => c.id === id);
+  if (!ch) return;
+  activeId = id;
+  renderChannels(channels);
+
+  // Update now playing
+  document.getElementById('npName').textContent = ch.name;
+  document.getElementById('npCat').textContent = ch.cat + ' · Live Stream';
+  document.getElementById('npLive').style.display = 'inline-block';
+
+  // Hide overlay
+  document.getElementById('playerOverlay').style.display = 'none';
+
+  const player = document.getElementById('player');
+
+  if (ch.type === 'm3u8') {
+    player.style.display = 'none';
+    // Use video element for m3u8
+    let video = document.getElementById('hlsVideo');
+    if (!video) {
+      video = document.createElement('video');
+      video.id = 'hlsVideo';
+      video.controls = true;
+      video.autoplay = true;
+      video.style.cssText = 'width:100%;height:100%;object-fit:contain;position:absolute;inset:0;background:#000;';
+      document.getElementById('videoWrapper').appendChild(video);
+    }
+    if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+    if (Hls.isSupported()) {
+      hlsInstance = new Hls();
+      hlsInstance.loadSource(ch.url);
+      hlsInstance.attachMedia(video);
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = ch.url;
+    }
+    video.style.display = 'block';
+  } else {
+    // Remove hls video if exists
+    const v = document.getElementById('hlsVideo');
+    if (v) v.style.display = 'none';
+    if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+    player.src = ch.url;
+    player.style.display = 'block';
+  }
+}
+
+function stopPlayer() {
+  activeId = null;
+  document.getElementById('player').src = '';
+  document.getElementById('player').style.display = 'none';
+  const v = document.getElementById('hlsVideo');
+  if (v) { v.src = ''; v.style.display = 'none'; }
+  if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+  document.getElementById('playerOverlay').style.display = 'flex';
+  document.getElementById('npName').textContent = 'কোনো চ্যানেল চালু নেই';
+  document.getElementById('npCat').textContent = 'একটি চ্যানেল সিলেক্ট করুন';
+  document.getElementById('npLive').style.display = 'none';
+  renderChannels(channels);
+}
+
+function goFullscreen() {
+  const wrapper = document.getElementById('videoWrapper');
+  if (wrapper.requestFullscreen) wrapper.requestFullscreen();
+}
+
+function deleteChannel(id) {
+  if (!confirm('এই চ্যানেল মুছে ফেলবেন?')) return;
+  channels = channels.filter(c => c.id !== id);
+  saveChannels();
+  if (activeId === id) stopPlayer();
+  renderChannels(channels);
+}
+
+function openAddModal() {
+  document.getElementById('addModal').classList.add('open');
+  document.getElementById('newChName').focus();
+}
+
+function closeAddModal() {
+  document.getElementById('addModal').classList.remove('open');
+  document.getElementById('newChName').value = '';
+  document.getElementById('newChUrl').value = '';
+  document.getElementById('newChEmoji').value = '';
+}
+
+function addChannel() {
+  const name = document.getElementById('newChName').value.trim();
+  const url = document.getElementById('newChUrl').value.trim();
+  const cat = document.getElementById('newChCat').value;
+  const emoji = document.getElementById('newChEmoji').value.trim() || '📺';
+  const type = document.getElementById('newChType').value;
+
+  if (!name || !url) {
+    alert('চ্যানেলের নাম এবং URL দিন!');
+    return;
+  }
+  const newCh = { id: Date.now(), name, url, cat, emoji, type };
+  channels.push(newCh);
+  saveChannels();
+  renderChannels(channels);
+  closeAddModal();
+}
+
+// Close modal on overlay click
+document.getElementById('addModal').addEventListener('click', function(e) {
+  if (e.target === this) closeAddModal();
+});
+
+// Init
+renderChannels(channels);
+</script>
+</body>
+</html>
